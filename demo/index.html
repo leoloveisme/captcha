@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>captcha-service — live demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="page__header">
+      <h1>captcha-service</h1>
+      <p>Self-hosted, open-source text CAPTCHA. This page talks to the running service on this same origin.</p>
+    </header>
+
+    <section class="card" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">1. Connect</h2>
+      <label class="field">
+        <span>API key</span>
+        <input id="api-key" type="text" placeholder="paste a key from your .env API_KEYS" autocomplete="off" />
+      </label>
+      <p class="hint">Stored only in this browser (localStorage), never sent anywhere but this service.</p>
+    </section>
+
+    <section class="card" aria-labelledby="challenge-heading">
+      <h2 id="challenge-heading">2. Generate a challenge</h2>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Type</span>
+          <select id="captcha-type">
+            <option value="numeric">Numeric</option>
+            <option value="alpha">Letters</option>
+            <option value="alphanumeric" selected>Letters + numbers</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Length</span>
+          <select id="captcha-size">
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6" selected>6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="generate-btn" class="btn btn--primary" type="button">Generate captcha</button>
+
+      <div id="captcha-holder" class="captcha-holder" aria-live="polite">
+        <p class="placeholder">Click "Generate captcha" to load a challenge.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="verify-heading">
+      <h2 id="verify-heading">3. Verify</h2>
+      <label class="field">
+        <span>Enter the code shown above</span>
+        <input id="answer-input" type="text" autocomplete="off" disabled />
+      </label>
+      <button id="verify-btn" class="btn" type="button" disabled>Verify</button>
+
+      <div id="result" class="result" role="status" aria-live="polite"></div>
+    </section>
+
+    <footer class="page__footer">
+      <p>Each challenge is single-use and expires after the configured TTL — verifying (right or wrong) invalidates it.</p>
+    </footer>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

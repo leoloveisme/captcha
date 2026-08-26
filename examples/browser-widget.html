@@ -1,0 +1,57 @@
+<!-- Minimal example of embedding the captcha in a browser form.
+     Runs entirely on the client — no npm package needed, just fetch(). -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Captcha widget example</title>
+</head>
+<body>
+  <form id="signup-form">
+    <div id="captcha-image"></div>
+    <button type="button" id="captcha-refresh">Refresh</button>
+    <input type="text" id="captcha-answer" placeholder="Enter the code above" required />
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    const CAPTCHA_SERVICE_URL = 'https://captcha.your-domain.com';
+    const CAPTCHA_API_KEY = 'REPLACE_WITH_YOUR_PROJECT_API_KEY'; // see note below
+
+    let currentCaptchaId = null;
+
+    async function loadCaptcha() {
+      const res = await fetch(`${CAPTCHA_SERVICE_URL}/api/v1/captcha`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-API-Key': CAPTCHA_API_KEY },
+        body: JSON.stringify({ type: 'alphanumeric', size: 6 }),
+      });
+      const data = await res.json();
+      currentCaptchaId = data.id;
+      document.getElementById('captcha-image').innerHTML = data.svg;
+    }
+
+    document.getElementById('captcha-refresh').addEventListener('click', loadCaptcha);
+    loadCaptcha();
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const answer = document.getElementById('captcha-answer').value;
+
+      const res = await fetch(`${CAPTCHA_SERVICE_URL}/api/v1/captcha/${currentCaptchaId}/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-API-Key': CAPTCHA_API_KEY },
+        body: JSON.stringify({ answer }),
+      });
+      const { valid } = await res.json();
+
+      if (!valid) {
+        alert('Captcha incorrect, please try again.');
+        loadCaptcha();
+        return;
+      }
+      // Proceed with the real form submission to your own backend.
+    });
+  </script>
+</body>
+</html>
